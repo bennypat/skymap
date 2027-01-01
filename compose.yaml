@@ -1,0 +1,11 @@
+services:
+  skymap:
+    build: .
+    image: skymap
+    ports:
+      - "8765:8765" # to use another port on the Pi, change the first number
+    restart: unless-stopped # also starts it when the Pi boots
+    # The app only answers requests: no writes, no privileges.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

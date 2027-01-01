@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skymap</title>
+  <meta name="description" content="The ICRF RA/Dec grid projected onto your local Az/El sky.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23000' stroke='%233f8a62' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='none' stroke='%23d23b3b' stroke-width='1.5'/%3E%3Cpath d='M16 2v28M2 16h28' stroke='%233f8a62' stroke-width='1' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="panel" aria-label="Controls">
+    <header class="panel-head">
+      <h1>Skymap</h1>
+      <p class="subtitle">ICRF RA/Dec in the local Az/El sky</p>
+      <button id="panelToggle" class="icon-btn" aria-expanded="true" aria-controls="panelBody" title="Hide controls">☰</button>
+    </header>
+
+    <div id="panelBody">
+      <section>
+        <h2>Observer</h2>
+        <label class="row">
+          <span>Preset</span>
+          <select id="preset">
+            <option value="">Custom</option>
+          </select>
+        </label>
+        <div class="slider-row">
+          <label for="latNum">Latitude</label>
+          <input id="latNum" type="number" min="-90" max="90" step="0.0001" inputmode="decimal">
+          <span class="unit">°</span>
+          <input id="lat" type="range" min="-90" max="90" step="0.1" aria-label="Latitude slider">
+        </div>
+        <div class="slider-row">
+          <label for="lonNum">Longitude</label>
+          <input id="lonNum" type="number" min="-180" max="180" step="0.0001" inputmode="decimal">
+          <span class="unit">°E</span>
+          <input id="lon" type="range" min="-180" max="180" step="0.1" aria-label="Longitude slider">
+        </div>
+        <button id="geolocate" class="btn wide" type="button">Use my location</button>
+      </section>
+
+      <section>
+        <h2>Time</h2>
+        <div class="seg" role="radiogroup" aria-label="Time zone for input">
+          <label><input type="radio" name="tz" value="utc" checked><span>UTC</span></label>
+          <label><input type="radio" name="tz" value="local"><span>Browser local</span></label>
+        </div>
+        <label class="row">
+          <span id="dtLabel">Date/time (UTC)</span>
+          <input id="datetime" type="datetime-local" step="1">
+        </label>
+        <div class="slider-row">
+          <label for="tod">Time of day</label>
+          <output id="todOut"></output>
+          <input id="tod" type="range" min="0" max="1439" step="1" aria-label="Time of day slider">
+        </div>
+        <div class="btn-grid">
+          <button class="btn" data-step="-86400">−1 d</button>
+          <button class="btn" data-step="-3600">−1 h</button>
+          <button class="btn" data-step="-600">−10 m</button>
+          <button class="btn" data-step="600">+10 m</button>
+          <button class="btn" data-step="3600">+1 h</button>
+          <button class="btn" data-step="86400">+1 d</button>
+        </div>
+        <div class="row play-row">
+          <button id="play" class="btn primary" type="button" aria-pressed="false">▶ Play</button>
+          <select id="speed" aria-label="Animation speed">
+            <option value="1">Real time</option>
+            <option value="60">1 min / s</option>
+            <option value="600" selected>10 min / s</option>
+            <option value="3600">1 h / s</option>
+            <option value="21600">6 h / s</option>
+          </select>
+          <button id="now" class="btn" type="button">Now</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Sunlight</h2>
+        <div class="toggles">
+          <label><input type="checkbox" id="showShadow"> Orbital altitudes, sunlit or not</label>
+          <label><input type="checkbox" id="showGeo"> GEO belt</label>
+          <label><input type="checkbox" id="showNight"> Night timeline</label>
+        </div>
+        <label class="row">
+          <span>Track altitude</span>
+          <span class="with-unit"><input id="customAlt" type="number" min="100" max="400000" step="1" placeholder="none" inputmode="numeric"> km</span>
+        </label>
+        <label class="row">
+          <span>My sky is</span>
+          <select id="minEl">
+            <option value="0">above horizon</option>
+            <option value="10">above 10°</option>
+            <option value="20">above 20°</option>
+            <option value="30">above 30°</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>View</h2>
+        <label class="row">
+          <span>Projection</span>
+          <select id="projection">
+            <option value="lambert">Lambert equal-area</option>
+            <option value="stereographic">Stereographic</option>
+            <option value="equidistant">Azimuthal equidistant</option>
+            <option value="orthographic">Orthographic</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Top of chart</span>
+          <select id="upAz">
+            <option value="0">North</option>
+            <option value="90">East</option>
+            <option value="180">South</option>
+            <option value="270">West</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Orientation</span>
+          <select id="mirror">
+            <option value="sky">Looking up (E left of N)</option>
+            <option value="map">Looking down (E right of N)</option>
+          </select>
+        </label>
+        <div class="grid-steps">
+          <label><span>RA step</span>
+            <select id="raStep">
+              <option value="1">1 h</option>
+              <option value="2" selected>2 h</option>
+              <option value="3">3 h</option>
+              <option value="4">4 h</option>
+              <option value="6">6 h</option>
+            </select>
+          </label>
+          <label><span>Dec step</span>
+            <select id="decStep">
+              <option value="10">10°</option>
+              <option value="15" selected>15°</option>
+              <option value="20">20°</option>
+              <option value="30">30°</option>
+            </select>
+          </label>
+          <label><span>Az step</span>
+            <select id="azStep">
+              <option value="10">10°</option>
+              <option value="15">15°</option>
+              <option value="30" selected>30°</option>
+              <option value="45">45°</option>
+            </select>
+          </label>
+          <label><span>El step</span>
+            <select id="elStep">
+              <option value="10">10°</option>
+              <option value="15" selected>15°</option>
+              <option value="20">20°</option>
+              <option value="30">30°</option>
+            </select>
+          </label>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="showAzEl" checked> Az/El grid</label>
+          <label><input type="checkbox" id="showRaDec" checked> RA/Dec grid</label>
+          <label><input type="checkbox" id="showLabels" checked> Grid labels</label>
+          <label><input type="checkbox" id="showEcliptic"> Ecliptic</label>
+          <label><input type="checkbox" id="showBelow"> Below horizon (to −20°)</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Frame</h2>
+        <dl id="info" class="info"></dl>
+        <p class="note">Grid is the ICRS frame rotated by IAU 2006/2000A precession–nutation and Earth rotation (pyerfa). Pure rotation: no aberration or refraction; UT1 = UTC.</p>
+      </section>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <div class="view-bar">
+      <div class="seg" role="radiogroup" aria-label="View">
+        <label><input type="radio" name="show" value="sky" checked><span>Sky map</span></label>
+        <label><input type="radio" name="show" value="3d"><span>3D</span></label>
+        <label><input type="radio" name="show" value="both"><span>Both</span></label>
+      </div>
+    </div>
+    <div id="views" data-show="sky">
+    <div id="chart">
+      <canvas id="sky" aria-label="All-sky chart"></canvas>
+      <div id="readout" class="readout idle" aria-live="polite">
+        <div class="readout-title">Cursor</div>
+        <div id="readoutBody">Move over the sky</div>
+      </div>
+      <div id="legend" class="legend" aria-label="Legend">
+        <div><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" class="lg-el"/></svg>Elevation</div>
+        <div><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" class="lg-az"/></svg>Azimuth</div>
+        <div><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" class="lg-radec"/></svg>RA / Dec</div>
+        <div><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" class="lg-eq"/></svg>Celestial equator</div>
+        <div class="lg-ecl-row"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" class="lg-ecl"/></svg>Ecliptic (J2000)</div>
+        <div class="lg-geo-row"><svg width="28" height="8"><line x1="0" y1="4" x2="16" y2="4" class="lg-geo"/><line x1="17" y1="4" x2="28" y2="4" class="lg-geo-dark"/></svg>GEO belt: sunlit, in shadow</div>
+        <div id="bandKey" class="band-key" hidden>
+          <span id="bandTitle"></span>
+          <span id="bandSwatches" class="band-swatches"></span>
+          <span class="band-ends"><span id="bandLow"></span><span id="bandHigh"></span></span>
+        </div>
+      </div>
+      <div id="caption" class="caption" aria-live="off"></div>
+    </div>
+
+    <div id="space">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <canvas id="globeLines" role="img" aria-label="Earth, its shadow and orbital altitudes in 3D"></canvas>
+      <div class="cam-bar">
+        <div class="cam-group" role="group" aria-label="Look from">
+          <button class="btn" type="button" data-camera="site" title="Circle your site: the ground stays still and the shadow moves">My sky</button>
+          <button class="btn" type="button" data-camera="side" title="Earth from the side, Sun on the left: the shadow stays still and the Earth turns">Side</button>
+          <button class="btn" type="button" data-camera="pole" title="From above the pole nearest you">Pole</button>
+          <button class="btn" type="button" data-camera="sun" title="What the Sun sees: everything in view is sunlit">From Sun</button>
+          <button class="btn" type="button" data-camera="night" title="From behind the Earth, looking along the shadow">From shadow</button>
+        </div>
+        <div class="cam-group" role="group" aria-label="Zoom">
+          <button class="btn" type="button" data-fit="2000" title="Fit low Earth orbits">LEO</button>
+          <button class="btn" type="button" data-fit="20200" title="Fit GPS altitude">MEO</button>
+          <button class="btn" type="button" data-fit="35786" title="Fit the geostationary belt">GEO</button>
+          <button class="btn" type="button" data-zoom="1.3" aria-label="Zoom out">−</button>
+          <button class="btn" type="button" data-zoom="0.77" aria-label="Zoom in">+</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Orbital shells">
+          <label><input type="radio" name="shells3d" value="sky" checked><span title="Only the part of each altitude that is in your sky">My sky's shells</span></label>
+          <label><input type="radio" name="shells3d" value="all"><span title="Each altitude all around the Earth">Whole shells</span></label>
+        </div>
+      </div>
+      <div id="readout3d" class="readout" aria-live="off"></div>
+      <div class="legend" aria-label="Legend for the 3D view">
+        <div><i class="chip lit"></i>Orbit in sunlight</div>
+        <div><i class="chip dark"></i>Orbit in Earth's shadow</div>
+        <div><i class="chip haze"></i>Earth's shadow in space</div>
+        <div class="hint">Drag to turn, scroll or pinch to zoom</div>
+      </div>
+      <div id="noWebgl" class="no-webgl" hidden>This browser has no WebGL 2, so only lines are shown.</div>
+    </div>
+    <div id="error" class="error" role="alert" hidden></div>
+    </div>
+
+    <section id="night" class="night" aria-label="Night timeline" hidden>
+      <header class="night-head">
+        <h2 id="nightTitle"></h2>
+        <span id="nightSummary" class="night-summary"></span>
+        <span class="night-key"><span id="nightKeyText"></span> 0% <span id="nightKeyRamp" class="night-ramp"></span> 100%</span>
+      </header>
+      <div class="night-grid">
+        <div id="nightRows" class="night-rows"></div>
+        <div id="nightPlot" class="night-plot">
+          <canvas id="nightCanvas" tabindex="0" role="slider" aria-label="Time of night"></canvas>
+          <div id="nightCursor" class="night-cursor" hidden></div>
+          <div id="nightHover" class="night-hover" hidden></div>
+          <div id="nightTip" class="tip" hidden></div>
+        </div>
+        <div id="nightValues" class="night-values" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="shadow.js"></script>
+  <script src="scene.js"></script>
+  <script src="view3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
