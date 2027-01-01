@@ -270,3 +270,8 @@ tools/make_land.py       rebuilds land.png
 docs/                    screenshots for this README
 tests/                   astropy-referenced validation suite
 ```
+
+## License
+
+[MIT](LICENSE). The land outlines are from Natural Earth, which is in the public
+domain.
