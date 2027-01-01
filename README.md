@@ -9,7 +9,23 @@ It also shows **which orbital altitudes are sunlit in each part of your sky**,
 and how that changes from sunset to sunrise, on the chart and in a **3D view** of
 the Earth, its shadow and the orbits.
 
+![Skymap with the sky map and the 3D view side by side, above the night timeline](docs/overview.webp)
+
+*San Francisco, about 1 h 45 min after sunset. Low orbits are still sunlit in the west
+(gold) and already in Earth's shadow in the east.*
+
+**What you can do with it**
+
+* See where any RA/Dec falls in your sky, now or at any time from 1600 to 2500.
+* See which altitudes, from 400 km up to GEO, are in sunlight in each direction.
+* Follow a whole night on the timeline, or press *Play* and watch it.
+* Look at Earth's shadow from outside, to scale, from any angle.
+* Run it on your computer, or on a Raspberry Pi for every device on your network.
+
 ## Run it
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which also
+installs Python 3.13 if you don't have it. In this folder:
 
 ```bash
 uv run skymap
@@ -77,6 +93,8 @@ Good to know:
 
 ## What you see
 
+![The sky map: RA/Dec and Az/El grids, shaded by which orbits are sunlit](docs/sky-map.webp)
+
 | Element | Style | Labels |
 |---|---|---|
 | Elevation circles | solid green | along the upper-right diagonal: `0°`, `15°`, … |
@@ -115,6 +133,8 @@ beyond that point is sunlit.
 
 **In 3D**
 
+![The 3D view from the side: LEO shells gold in sunlight and blue in Earth's shadow](docs/shells-3d.webp)
+
 Choose *3D* or *Both* above the chart. Everything is to scale and uses the same
 time, place and altitudes as the chart.
 
@@ -137,6 +157,15 @@ time, place and altitudes as the chart.
 
 The 3D view needs WebGL 2, which current browsers have. The drawing happens on
 the device you view it on, not on the server.
+
+**GEO eclipses**
+
+![Near the March equinox, part of the GEO belt passes through Earth's shadow](docs/geo-eclipse.webp)
+
+Around the equinoxes the GEO belt runs through Earth's shadow. Here GEO is
+selected in the timeline, and the eclipsed part is dashed on the chart and in 3D.
+The GEO bar dims only slightly, because about a tenth of the belt is dark at a
+time; the percentage at the right of the row shows it.
 
 **In the night timeline**
 
@@ -238,5 +267,6 @@ src/skymap/server.py     stdlib HTTP server + /api/frame, /api/night, CLI entry 
 src/skymap/static/       index.html, style.css, app.js, shadow.js, scene.js, view3d.js, land.png
                          (no build step, no CDN)
 tools/make_land.py       rebuilds land.png
+docs/                    screenshots for this README
 tests/                   astropy-referenced validation suite
 ```

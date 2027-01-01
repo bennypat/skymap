@@ -406,6 +406,7 @@ input[type="range"] {
 /* Too little room beside the chart for the whole legend. */
 @container (max-width: 800px) or (max-height: 460px) {
   #chart .legend > div:not(.band-key) { display: none; }
+  #chart .legend:has(.band-key[hidden]) { display: none; } /* nothing left in it */
   .legend .band-key { margin-top: 0; padding-top: 0; border-top: 0; }
 }
 
